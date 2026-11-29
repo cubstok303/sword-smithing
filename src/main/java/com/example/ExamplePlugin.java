@@ -14,7 +14,8 @@ import net.runelite.client.plugins.PluginDescriptor;
 
 @Slf4j
 @PluginDescriptor(
-	name = "Example"
+	name = "Sword Smithing",
+		description = "Trade, GE, and splitter helper for rune 2h swords"
 )
 public class ExamplePlugin extends Plugin
 {
