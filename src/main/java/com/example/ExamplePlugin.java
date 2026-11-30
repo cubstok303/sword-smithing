@@ -3,11 +3,14 @@ package com.example;
 import com.google.inject.Inject;
 import com.google.inject.Provides;
 import java.awt.image.BufferedImage;
+import javax.swing.SwingUtilities;
 import net.runelite.api.Client;
+import net.runelite.api.GameState;
 import net.runelite.api.InventoryID;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.ItemID;
+import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.client.config.ConfigManager;
@@ -46,17 +49,20 @@ public class ExamplePlugin extends Plugin
 
 	private final SwordSmithingState state = new SwordSmithingState();
 	private SwordSmithingOverlay overlay;
+	private SwordSmithingPanel panel;
 	private TradeReader tradeReader;
 	private NavigationButton navButton;
 
 	@Override
 	protected void startUp()
 	{
+		panel = new SwordSmithingPanel(state, config, configManager);
+
 		navButton = NavigationButton.builder()
 				.tooltip("Sword Smithing")
 				.icon(new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB))
 				.priority(7)
-				.panel(new SwordSmithingPanel(state, config, configManager))
+				.panel(panel)
 				.build();
 		clientToolbar.addNavigation(navButton);
 
@@ -112,15 +118,25 @@ public class ExamplePlugin extends Plugin
 		state.setInventory(swords, coins, bars);
 	}
 
-	// Copies the trade offers into state while the trade screen is open
+	// Copies the trade window offers into state while the trade screen is open
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
 		TradeReader.TradeOffers offers = tradeReader.read();
 		if (offers != null)
 		{
-			state.setBuyerCoins(offers.coins);
-			state.setTradedSwords(offers.swords);
+			state.setReadTrade(offers.coins, offers.swords);
+		}
+	}
+
+	// Trade values clear on logout. Splitter hold and overrides are kept.
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		if (event.getGameState() == GameState.LOGIN_SCREEN)
+		{
+			state.clearTrade();
+			SwingUtilities.invokeLater(panel::clearTradeFields);
 		}
 	}
 

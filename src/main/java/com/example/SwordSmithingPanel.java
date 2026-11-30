@@ -10,6 +10,7 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import net.runelite.client.config.ConfigManager;
@@ -31,6 +32,7 @@ public class SwordSmithingPanel extends PluginPanel
     private final JTextField thresholdPctField = new JTextField();
     private final JTextField accountsField = new JTextField();
     private final JCheckBox mainSmithing = new JCheckBox();
+    private final JCheckBox tradeOverrideBox = new JCheckBox();
     private final JTextField coinsField = new JTextField();
     private final JTextField tradedField = new JTextField();
     private final JCheckBox overrideBox = new JCheckBox();
@@ -60,7 +62,9 @@ public class SwordSmithingPanel extends PluginPanel
         showGrandExchange.setSelected(config.showGrandExchange());
         showSplitter.setSelected(config.showSplitter());
 
-        // Override starts off each session, so the bar box starts greyed and blank
+        // Overrides start off each session, so their boxes start greyed and blank
+        coinsField.setEnabled(false);
+        tradedField.setEnabled(false);
         barsField.setEnabled(false);
 
         JPanel content = new JPanel();
@@ -70,6 +74,7 @@ public class SwordSmithingPanel extends PluginPanel
                 new JLabel("Price"), swordPriceField), false));
 
         content.add(section("Trade", form(
+                new JLabel("Override"), tradeOverrideBox,
                 new JLabel("Buyer's Coins"), coinsField,
                 new JLabel("Traded Swords"), tradedField), false));
 
@@ -97,15 +102,33 @@ public class SwordSmithingPanel extends PluginPanel
             state.resetAll();
             coinsField.setText("");
             tradedField.setText("");
+            tradeOverrideBox.setSelected(false);
+            coinsField.setEnabled(false);
+            tradedField.setEnabled(false);
             overrideBox.setSelected(false);
             barsField.setText("");
             barsField.setEnabled(false);
         });
         content.add(reset);
 
-        // Trade and splitter override values live in memory only
-        onChange(coinsField, () -> state.setBuyerCoins(parse(coinsField.getText())));
-        onChange(tradedField, () -> state.setTradedSwords(parse(tradedField.getText())));
+        // Trade override: typed values are used only while this is ticked
+        tradeOverrideBox.addActionListener(e ->
+        {
+            boolean on = tradeOverrideBox.isSelected();
+            // Boxes start blank when ticked
+            coinsField.setText("");
+            tradedField.setText("");
+            state.setTypedBuyerCoins(0);
+            state.setTypedTradedSwords(0);
+            coinsField.setEnabled(on);
+            tradedField.setEnabled(on);
+            state.setTradeOverride(on);
+        });
+
+        onChange(coinsField, () -> state.setTypedBuyerCoins(parse(coinsField.getText())));
+        onChange(tradedField, () -> state.setTypedTradedSwords(parse(tradedField.getText())));
+
+        // Splitter override values live in memory only
         onChange(barsField, () -> state.setTypedBars(parse(barsField.getText())));
 
         overrideBox.addActionListener(e ->
@@ -137,6 +160,13 @@ public class SwordSmithingPanel extends PluginPanel
         showSplitter.addActionListener(e -> save("showSplitter", showSplitter.isSelected()));
 
         add(content, BorderLayout.NORTH);
+    }
+
+    // Called on logout. Clears the trade boxes; the override tick stays as it is.
+    public void clearTradeFields()
+    {
+        coinsField.setText("");
+        tradedField.setText("");
     }
 
     private void save(String key, Object value)

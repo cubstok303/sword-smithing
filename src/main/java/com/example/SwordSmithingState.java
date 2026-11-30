@@ -5,11 +5,16 @@ import com.google.inject.Singleton;
 @Singleton
 public class SwordSmithingState
 {
-    // Trade inputs (typed in the sidebar)
-    private long buyerCoins;
-    private long tradedSwords;
+    // Trade override: typed boxes are used only while this is on
+    private boolean tradeOverride;
+    private long typedCoins;
+    private long typedSwords;
 
-    // Splitter override (typed in the sidebar)
+    // Trade window values, written by the trade reader
+    private long readCoins;
+    private long readSwords;
+
+    // Splitter override (typed)
     private boolean override;
     private long typedBars;
 
@@ -22,11 +27,31 @@ public class SwordSmithingState
     private long heldBars;
     private boolean holding;
 
-    public long getBuyerCoins() { return buyerCoins; }
-    public void setBuyerCoins(long value) { buyerCoins = Math.max(0, value); }
+    public boolean isTradeOverride() { return tradeOverride; }
+    public void setTradeOverride(boolean on) { tradeOverride = on; }
 
-    public long getTradedSwords() { return tradedSwords; }
-    public void setTradedSwords(long value) { tradedSwords = Math.max(0, value); }
+    public void setTypedBuyerCoins(long value) { typedCoins = Math.max(0, value); }
+    public void setTypedTradedSwords(long value) { typedSwords = Math.max(0, value); }
+
+    // The overlay uses typed values when the override is on, otherwise the trade window
+    public long getBuyerCoins() { return tradeOverride ? typedCoins : readCoins; }
+    public long getTradedSwords() { return tradeOverride ? typedSwords : readSwords; }
+
+    // Called by the trade reader while a trade screen is open
+    public void setReadTrade(long coinsOffered, long swordsOffered)
+    {
+        readCoins = Math.max(0, coinsOffered);
+        readSwords = Math.max(0, swordsOffered);
+    }
+
+    // Trade values clear on logout
+    public void clearTrade()
+    {
+        typedCoins = 0;
+        typedSwords = 0;
+        readCoins = 0;
+        readSwords = 0;
+    }
 
     public boolean isOverride() { return override; }
 
@@ -46,8 +71,8 @@ public class SwordSmithingState
 
     public void resetAll()
     {
-        buyerCoins = 0;
-        tradedSwords = 0;
+        clearTrade();
+        tradeOverride = false;
         override = false;
         typedBars = 0;
         holding = false;
