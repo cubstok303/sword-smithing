@@ -2,7 +2,6 @@ package com.example;
 
 import com.google.inject.Inject;
 import com.google.inject.Provides;
-import java.awt.image.BufferedImage;
 import javax.swing.SwingUtilities;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
@@ -60,7 +59,7 @@ public class ExamplePlugin extends Plugin
 
 		navButton = NavigationButton.builder()
 				.tooltip("Sword Smithing")
-				.icon(new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB))
+				.icon(SwordIcon.create())
 				.priority(7)
 				.panel(panel)
 				.build();
