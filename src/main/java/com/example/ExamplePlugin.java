@@ -126,6 +126,10 @@ public class ExamplePlugin extends Plugin
 		{
 			state.setReadTrade(offers.coins, offers.swords);
 		}
+		else
+		{
+			state.setTradeWindowClosed();
+		}
 	}
 
 	// Trade values clear on logout. Splitter hold and overrides are kept.

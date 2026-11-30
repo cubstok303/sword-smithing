@@ -99,11 +99,20 @@ public class SwordSmithingOverlay extends OverlayPanel
 
     private void renderTrade()
     {
+        title("Trade");
+
+        // With the override off, show a centered message when no trade window is open
+        if (!state.isTradeOverride() && !state.isTradeActive())
+        {
+            panelComponent.getChildren().add(
+                    TitleComponent.builder().text("No active trade.").color(Color.WHITE).build());
+            return;
+        }
+
         long price = config.swordPrice();
         long coins = state.getBuyerCoins();
         long traded = state.getTradedSwords();
 
-        title("Trade");
         addRow("Buyer's Coins", coins > 0 ? fmt(coins) : INPUT, Color.WHITE);
         addRow("Traded Swords", traded > 0 ? fmt(traded) : INPUT, Color.WHITE);
 

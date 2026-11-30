@@ -13,6 +13,7 @@ public class SwordSmithingState
     // Trade window values, written by the trade reader
     private long readCoins;
     private long readSwords;
+    private boolean tradeActive;
 
     // Splitter override (typed)
     private boolean override;
@@ -37,11 +38,23 @@ public class SwordSmithingState
     public long getBuyerCoins() { return tradeOverride ? typedCoins : readCoins; }
     public long getTradedSwords() { return tradeOverride ? typedSwords : readSwords; }
 
+    // True while a trade window is open
+    public boolean isTradeActive() { return tradeActive; }
+
     // Called by the trade reader while a trade screen is open
     public void setReadTrade(long coinsOffered, long swordsOffered)
     {
         readCoins = Math.max(0, coinsOffered);
         readSwords = Math.max(0, swordsOffered);
+        tradeActive = true;
+    }
+
+    // Called when the trade screen closes. Trade window values clear.
+    public void setTradeWindowClosed()
+    {
+        readCoins = 0;
+        readSwords = 0;
+        tradeActive = false;
     }
 
     // Trade values clear on logout
@@ -51,6 +64,7 @@ public class SwordSmithingState
         typedSwords = 0;
         readCoins = 0;
         readSwords = 0;
+        tradeActive = false;
     }
 
     public boolean isOverride() { return override; }
