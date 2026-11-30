@@ -3,11 +3,13 @@ package com.example;
 import com.google.inject.Inject;
 import com.google.inject.Provides;
 import java.awt.image.BufferedImage;
+import net.runelite.api.Client;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
+import net.runelite.client.ui.overlay.OverlayManager;
 
 @PluginDescriptor(
 		name = "Sword Smithing",
@@ -15,6 +17,9 @@ import net.runelite.client.ui.NavigationButton;
 )
 public class ExamplePlugin extends Plugin
 {
+	@Inject
+	private Client client;
+
 	@Inject
 	private ClientToolbar clientToolbar;
 
@@ -24,7 +29,12 @@ public class ExamplePlugin extends Plugin
 	@Inject
 	private SwordSmithingConfig config;
 
+	@Inject
+	private OverlayManager overlayManager;
+
+	// One shared state object, created here and handed to both the panel and the overlay
 	private final SwordSmithingState state = new SwordSmithingState();
+	private SwordSmithingOverlay overlay;
 	private NavigationButton navButton;
 
 	@Override
@@ -37,12 +47,16 @@ public class ExamplePlugin extends Plugin
 				.panel(new SwordSmithingPanel(state, config, configManager))
 				.build();
 		clientToolbar.addNavigation(navButton);
+
+		overlay = new SwordSmithingOverlay(client, config, state);
+		overlayManager.add(overlay);
 	}
 
 	@Override
 	protected void shutDown()
 	{
 		clientToolbar.removeNavigation(navButton);
+		overlayManager.remove(overlay);
 	}
 
 	@Provides
