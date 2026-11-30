@@ -8,6 +8,7 @@ import net.runelite.api.widgets.Widget;
 public class TradeReader
 {
     private static final int TRADE_GROUP = 335;
+    private static final int CONFIRM_GROUP = 334;
     private static final int NOTED_RUNE_2H_SWORD = 1320;
 
     private enum Side { NONE, OURS, THEIRS }
@@ -101,6 +102,20 @@ public class TradeReader
                 scan(w, offers, depth + 1);
             }
         }
+    }
+
+    // True while the confirmation screen is open after both sides accept
+    public boolean isConfirmOpen()
+    {
+        for (int child = 0; child < 60; child++)
+        {
+            Widget w = client.getWidget(CONFIRM_GROUP, child);
+            if (w != null && !w.isHidden())
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Removes the color and line-break tags the game puts in trade text

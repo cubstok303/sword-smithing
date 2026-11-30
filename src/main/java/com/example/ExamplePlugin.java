@@ -2,6 +2,7 @@ package com.example;
 
 import com.google.inject.Inject;
 import com.google.inject.Provides;
+import java.awt.image.BufferedImage;
 import javax.swing.SwingUtilities;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
@@ -117,7 +118,8 @@ public class ExamplePlugin extends Plugin
 		state.setInventory(swords, coins, bars);
 	}
 
-	// Copies the trade window offers into state while the trade screen is open
+	// Copies the trade offers into state while the offer screen is open.
+	// On the confirmation screen the last offer values are kept.
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
@@ -126,8 +128,9 @@ public class ExamplePlugin extends Plugin
 		{
 			state.setReadTrade(offers.coins, offers.swords);
 		}
-		else
+		else if (!tradeReader.isConfirmOpen())
 		{
+			// Neither the offer screen nor the confirmation screen is open
 			state.setTradeWindowClosed();
 		}
 	}
