@@ -1,8 +1,5 @@
 package com.swordsmithing;
 
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Graphics2D;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.client.ui.overlay.OverlayLayer;
@@ -10,6 +7,8 @@ import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.components.LineComponent;
 import net.runelite.client.ui.overlay.components.TitleComponent;
+
+import java.awt.*;
 
 public class SwordSmithingOverlay extends OverlayPanel
 {

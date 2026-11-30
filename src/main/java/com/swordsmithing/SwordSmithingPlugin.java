@@ -2,14 +2,7 @@ package com.swordsmithing;
 
 import com.google.inject.Inject;
 import com.google.inject.Provides;
-
-import javax.swing.SwingUtilities;
-import net.runelite.api.Client;
-import net.runelite.api.GameState;
-import net.runelite.api.InventoryID;
-import net.runelite.api.Item;
-import net.runelite.api.ItemContainer;
-import net.runelite.api.ItemID;
+import net.runelite.api.*;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
@@ -20,6 +13,8 @@ import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.OverlayManager;
+
+import javax.swing.*;
 
 @PluginDescriptor(
 		name = "Sword Smithing",
