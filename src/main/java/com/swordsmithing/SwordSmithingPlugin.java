@@ -158,7 +158,6 @@ public class SwordSmithingPlugin extends Plugin
 				swords += quantity;
 			}
 			else if (id == ItemID.COINS)
-
 			{
 				coins += quantity;
 			}
