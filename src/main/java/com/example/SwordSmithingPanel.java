@@ -1,35 +1,73 @@
 package com.example;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.GridLayout;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import net.runelite.client.config.ConfigManager;
 import net.runelite.client.ui.PluginPanel;
 
 public class SwordSmithingPanel extends PluginPanel
 {
+    private static final String GROUP = "swordsmithing";
+
     private final SwordSmithingState state;
+    private final SwordSmithingConfig config;
+    private final ConfigManager configManager;
+
+    private final JTextField swordPriceField = new JTextField();
+    private final JTextField barPriceField = new JTextField();
+    private final JComboBox<SwordSmithingConfig.ThresholdType> thresholdType =
+            new JComboBox<>(SwordSmithingConfig.ThresholdType.values());
+    private final JTextField thresholdAbsField = new JTextField();
+    private final JTextField thresholdPctField = new JTextField();
+    private final JTextField accountsField = new JTextField();
+    private final JCheckBox mainSmithing = new JCheckBox();
     private final JTextField coinsField = new JTextField();
     private final JTextField tradedField = new JTextField();
 
-    public SwordSmithingPanel(SwordSmithingState state)
+    public SwordSmithingPanel(SwordSmithingState state, SwordSmithingConfig config, ConfigManager configManager)
     {
         this.state = state;
+        this.config = config;
+        this.configManager = configManager;
+
+        // Load saved values into the fields before listeners are attached
+        swordPriceField.setText(String.valueOf(config.swordPrice()));
+        barPriceField.setText(String.valueOf(config.barPrice()));
+        thresholdType.setSelectedItem(config.thresholdType());
+        thresholdAbsField.setText(String.valueOf(config.thresholdAbsolute()));
+        thresholdPctField.setText(String.valueOf(config.thresholdPercent()));
+        accountsField.setText(String.valueOf(config.accounts()));
+        mainSmithing.setSelected(config.mainSmithing());
 
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 
-        JPanel trade = new JPanel(new GridLayout(0, 2, 4, 4));
-        trade.add(new JLabel("Buyer's Coins"));
-        trade.add(coinsField);
-        trade.add(new JLabel("Traded Swords"));
-        trade.add(tradedField);
-        content.add(section("Trade", trade));
+        content.add(section("Sword Stack", form(
+                new JLabel("Price"), swordPriceField), false));
+
+        content.add(titled("Trade", form(
+                new JLabel("Buyer's Coins"), coinsField,
+                new JLabel("Traded Swords"), tradedField)));
+
+        content.add(section("Grand Exchange", form(
+                new JLabel("Bar Price"), barPriceField,
+                new JLabel("Threshold type"), thresholdType,
+                new JLabel("Threshold (gp)"), thresholdAbsField,
+                new JLabel("Threshold (%)"), thresholdPctField), false));
+
+        content.add(section("Bar Splitter", form(
+                new JLabel("Smithing accounts"), accountsField,
+                new JLabel("Main smithing"), mainSmithing), false));
 
         JButton reset = new JButton("Reset");
         reset.addActionListener(e ->
@@ -40,23 +78,57 @@ public class SwordSmithingPanel extends PluginPanel
         });
         content.add(reset);
 
+        // Trade values live in memory only
         onChange(coinsField, () -> state.setBuyerCoins(parse(coinsField.getText())));
         onChange(tradedField, () -> state.setTradedSwords(parse(tradedField.getText())));
+
+        // Saved settings write straight to RuneLite config
+        onChange(swordPriceField, () -> save("swordPrice", (int) parse(swordPriceField.getText())));
+        onChange(barPriceField, () -> save("barPrice", (int) parse(barPriceField.getText())));
+        onChange(thresholdAbsField, () -> save("thresholdAbsolute", (int) parse(thresholdAbsField.getText())));
+        onChange(thresholdPctField, () -> save("thresholdPercent", parseDouble(thresholdPctField.getText())));
+        onChange(accountsField, () -> save("accounts", (int) parse(accountsField.getText())));
+        thresholdType.addActionListener(e -> save("thresholdType", thresholdType.getSelectedItem()));
+        mainSmithing.addActionListener(e -> save("mainSmithing", mainSmithing.isSelected()));
 
         add(content, BorderLayout.NORTH);
     }
 
-    private static JPanel section(String title, JPanel body)
+    private void save(String key, Object value)
+    {
+        configManager.setConfiguration(GROUP, key, value);
+    }
+
+    private static JPanel form(Component... items)
+    {
+        JPanel panel = new JPanel(new GridLayout(0, 2, 4, 4));
+        for (Component item : items)
+        {
+            panel.add(item);
+        }
+        return panel;
+    }
+
+    private static JPanel titled(String title, JPanel body)
     {
         JPanel wrapper = new JPanel(new BorderLayout());
-        JButton header = new JButton("+ " + title);
-        body.setVisible(false);
+        wrapper.add(new JLabel(title), BorderLayout.NORTH);
+        wrapper.add(body, BorderLayout.CENTER);
+        return wrapper;
+    }
+
+    private static JPanel section(String title, JPanel body, boolean startOpen)
+    {
+        JPanel wrapper = new JPanel(new BorderLayout());
+        JButton header = new JButton((startOpen ? "- " : "+ ") + title);
+        body.setVisible(startOpen);
         header.addActionListener(e ->
         {
             boolean open = !body.isVisible();
             body.setVisible(open);
             header.setText((open ? "- " : "+ ") + title);
             wrapper.revalidate();
+            wrapper.repaint();
         });
         wrapper.add(header, BorderLayout.NORTH);
         wrapper.add(body, BorderLayout.CENTER);
@@ -73,11 +145,25 @@ public class SwordSmithingPanel extends PluginPanel
         });
     }
 
+    // Blank or unreadable input becomes 0, which shows "Input Values"
+    // Negative input is clamped to 0, which also shows "Input Values"
     private static long parse(String text)
     {
         try
         {
-            return Long.parseLong(text.replace(",", "").trim());
+            return Math.max(0, Long.parseLong(text.replace(",", "").trim()));
+        }
+        catch (NumberFormatException e)
+        {
+            return 0;
+        }
+    }
+
+    private static double parseDouble(String text)
+    {
+        try
+        {
+            return Math.max(0, Double.parseDouble(text.trim()));
         }
         catch (NumberFormatException e)
         {

@@ -18,6 +18,12 @@ public class ExamplePlugin extends Plugin
 	@Inject
 	private ClientToolbar clientToolbar;
 
+	@Inject
+	private ConfigManager configManager;
+
+	@Inject
+	private SwordSmithingConfig config;
+
 	private final SwordSmithingState state = new SwordSmithingState();
 	private NavigationButton navButton;
 
@@ -28,7 +34,7 @@ public class ExamplePlugin extends Plugin
 				.tooltip("Sword Smithing")
 				.icon(new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB))
 				.priority(7)
-				.panel(new SwordSmithingPanel(state))
+				.panel(new SwordSmithingPanel(state, config, configManager))
 				.build();
 		clientToolbar.addNavigation(navButton);
 	}
