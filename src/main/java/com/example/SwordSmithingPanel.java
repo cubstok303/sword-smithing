@@ -10,6 +10,7 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import net.runelite.client.config.ConfigManager;
@@ -33,6 +34,8 @@ public class SwordSmithingPanel extends PluginPanel
     private final JCheckBox mainSmithing = new JCheckBox();
     private final JTextField coinsField = new JTextField();
     private final JTextField tradedField = new JTextField();
+    private final JCheckBox overrideBox = new JCheckBox();
+    private final JTextField barsField = new JTextField();
 
     private final JCheckBox showSwordStack = new JCheckBox();
     private final JCheckBox showTrade = new JCheckBox();
@@ -58,6 +61,9 @@ public class SwordSmithingPanel extends PluginPanel
         showGrandExchange.setSelected(config.showGrandExchange());
         showSplitter.setSelected(config.showSplitter());
 
+        // Override starts off each session, so the bar box starts greyed and blank
+        barsField.setEnabled(false);
+
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 
@@ -76,7 +82,9 @@ public class SwordSmithingPanel extends PluginPanel
 
         content.add(section("Bar Splitter", form(
                 new JLabel("Smithing accounts"), accountsField,
-                new JLabel("Main smithing"), mainSmithing), false));
+                new JLabel("Main smithing"), mainSmithing,
+                new JLabel("Override"), overrideBox,
+                new JLabel("Bars"), barsField), false));
 
         content.add(section("Overlay", form(
                 new JLabel("Sword Stack"), showSwordStack,
@@ -87,24 +95,62 @@ public class SwordSmithingPanel extends PluginPanel
         JButton reset = new JButton("Reset");
         reset.addActionListener(e ->
         {
-            state.resetTrade();
+            state.resetAll();
             coinsField.setText("");
             tradedField.setText("");
+            overrideBox.setSelected(false);
+            barsField.setText("");
+            barsField.setEnabled(false);
         });
         content.add(reset);
 
-        // Trade values live in memory only
+        // Trade and splitter override values live in memory only
         onChange(coinsField, () -> state.setBuyerCoins(parse(coinsField.getText())));
         onChange(tradedField, () -> state.setTradedSwords(parse(tradedField.getText())));
+        onChange(barsField, () -> state.setTypedBars(parse(barsField.getText())));
+
+        overrideBox.addActionListener(e ->
+        {
+            boolean on = overrideBox.isSelected();
+            if (on)
+            {
+                // Starts blank when ticked
+                barsField.setText("");
+            }
+            barsField.setEnabled(on);
+            state.setOverride(on);
+        });
 
         // Saved settings write straight to RuneLite config
         onChange(swordPriceField, () -> save("swordPrice", (int) parse(swordPriceField.getText())));
         onChange(barPriceField, () -> save("barPrice", (int) parse(barPriceField.getText())));
         onChange(thresholdAbsField, () -> save("thresholdAbsolute", (int) parse(thresholdAbsField.getText())));
         onChange(thresholdPctField, () -> save("thresholdPercent", parseDouble(thresholdPctField.getText())));
-        onChange(accountsField, () -> save("accounts", (int) parse(accountsField.getText())));
+
+        // Accounts: 1 to 5 with main smithing, 1 to 4 without
+        onChange(accountsField, () ->
+        {
+            long n = parse(accountsField.getText());
+            long max = mainSmithing.isSelected() ? 5 : 4;
+            if (n > max)
+            {
+                SwingUtilities.invokeLater(() -> accountsField.setText(String.valueOf(max)));
+                return;
+            }
+            save("accounts", (int) n);
+        });
+
         thresholdType.addActionListener(e -> save("thresholdType", thresholdType.getSelectedItem()));
-        mainSmithing.addActionListener(e -> save("mainSmithing", mainSmithing.isSelected()));
+
+        mainSmithing.addActionListener(e ->
+        {
+            boolean on = mainSmithing.isSelected();
+            save("mainSmithing", on);
+            if (!on && parse(accountsField.getText()) > 4)
+            {
+                SwordUtilsCapAccounts();
+            }
+        });
 
         // Overlay section toggles
         showSwordStack.addActionListener(e -> save("showSwordStack", showSwordStack.isSelected()));
@@ -113,6 +159,11 @@ public class SwordSmithingPanel extends PluginPanel
         showSplitter.addActionListener(e -> save("showSplitter", showSplitter.isSelected()));
 
         add(content, BorderLayout.NORTH);
+    }
+
+    private void SwordUtilsCapAccounts()
+    {
+        SwingUtilities.invokeLater(() -> accountsField.setText("4"));
     }
 
     private void save(String key, Object value)

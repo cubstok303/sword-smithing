@@ -9,12 +9,16 @@ public class SwordSmithingState
     private long buyerCoins;
     private long tradedSwords;
 
+    // Splitter override (typed in the sidebar)
+    private boolean override;
+    private long typedBars;
+
     // Inventory counts (read from the game)
     private long swordStack;
     private long coins;
     private long bars;
 
-    // Splitter basis: held until the bar count reaches 0 or rises
+    // Splitter hold: fixed until bars reach 0 or rise
     private long heldBars;
     private boolean holding;
 
@@ -24,18 +28,44 @@ public class SwordSmithingState
     public long getTradedSwords() { return tradedSwords; }
     public void setTradedSwords(long value) { tradedSwords = Math.max(0, value); }
 
-    public void resetTrade()
+    public boolean isOverride() { return override; }
+
+    public void setOverride(boolean on)
+    {
+        override = on;
+        if (!on)
+        {
+            // Unticking switches straight back to the inventory count
+            holding = false;
+            startHoldIfBars();
+        }
+    }
+
+    public long getTypedBars() { return typedBars; }
+    public void setTypedBars(long value) { typedBars = Math.max(0, value); }
+
+    public void resetAll()
     {
         buyerCoins = 0;
         tradedSwords = 0;
+        override = false;
+        typedBars = 0;
+        holding = false;
+        startHoldIfBars();
     }
 
     public long getSwordStack() { return swordStack; }
     public long getCoins() { return coins; }
-    public long getBars() { return bars; }
 
-    // Bars the splitter works from. Zero when no hold is active.
-    public long getSplitBars() { return holding ? heldBars : 0; }
+    // Bars the splitter works from
+    public long getSplitBars()
+    {
+        if (override)
+        {
+            return typedBars;
+        }
+        return holding ? heldBars : 0;
+    }
 
     public void setInventory(long swords, long coinCount, long barCount)
     {
@@ -51,8 +81,15 @@ public class SwordSmithingState
             holding = false;
         }
 
-        // Start a new hold from the current count
-        if (!holding && bars > 0)
+        if (!holding)
+        {
+            startHoldIfBars();
+        }
+    }
+
+    private void startHoldIfBars()
+    {
+        if (bars > 0)
         {
             heldBars = bars;
             holding = true;

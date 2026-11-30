@@ -53,11 +53,20 @@ public class SwordSmithingOverlay extends OverlayPanel
             first = false;
         }
 
-        // Grand Exchange is hidden when there are no coins in inventory
         if (config.showGrandExchange() && state.getCoins() > 0)
         {
             if (!first) divider();
             renderGrandExchange();
+            first = false;
+        }
+
+        // Splitter is hidden when there are no bars, or when the override box is blank
+        long splitBars = state.getSplitBars();
+        int accounts = config.accounts();
+        if (config.showSplitter() && splitBars > 0 && accounts >= 1)
+        {
+            if (!first) divider();
+            renderSplitter(splitBars, accounts);
             first = false;
         }
 
@@ -172,6 +181,44 @@ public class SwordSmithingOverlay extends OverlayPanel
         addRow("Leftover Coins", fmt(cash - cost), Color.WHITE);
     }
 
+    private void renderSplitter(long bars, int accounts)
+    {
+        boolean main = config.mainSmithing();
+        SwordMath.Split s = SwordMath.split(bars, accounts, main);
+
+        title("Bar Splitter");
+        addRow("Smithing Accounts", accounts + (main ? " (with main)" : " (no main)"), Color.WHITE);
+
+        if (main)
+        {
+            if (s.tradeToAlts > 0)
+            {
+                addRow("Trade to alts", fmt(s.tradeToAlts), Color.WHITE);
+            }
+            if (s.leftOnMain > 0)
+            {
+                addRow("Left on main", fmt(s.leftOnMain), Color.WHITE);
+            }
+            return;
+        }
+
+        // Main not smithing: one alt takes any remainder groups
+        if (s.extraOneAlt > 0)
+        {
+            addRow(accountsLabel(accounts - 1), fmt(s.perAccount), Color.WHITE);
+            addRow(accountsLabel(1), fmt(s.perAccount + s.extraOneAlt), Color.WHITE);
+        }
+        else
+        {
+            addRow(accountsLabel(accounts), fmt(s.perAccount), Color.WHITE);
+        }
+
+        if (s.leftOnMain > 0)
+        {
+            addRow("Left on main", fmt(s.leftOnMain), Color.WHITE);
+        }
+    }
+
     private boolean withinThreshold(long gap, long barPrice)
     {
         if (gap <= 0)
@@ -185,6 +232,11 @@ public class SwordSmithingOverlay extends OverlayPanel
         }
 
         return config.thresholdPercent() > 0 && gap * 100.0 / barPrice <= config.thresholdPercent();
+    }
+
+    private static String accountsLabel(int n)
+    {
+        return "Bars for " + (n == 1 ? "1 account" : n + " accounts");
     }
 
     private void title(String text)
