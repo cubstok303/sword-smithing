@@ -13,7 +13,7 @@ public class TradeReader
     static final int TRADE_CONFIRM = InterfaceID.TRADECONFIRM;
 
     //no gameval exists for the noted rune 2h sword
-    private static final int NOTED_RUNE_2H_SWORD = 1320;
+    static final int NOTED_RUNE_2H_SWORD = 1320;
 
     private enum Side { NONE, OURS, THEIRS }
 

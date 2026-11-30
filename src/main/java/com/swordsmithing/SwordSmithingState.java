@@ -28,21 +28,21 @@ public class SwordSmithingState
     private long heldBars;
     private boolean holding;
 
-    public boolean isTradeOverride() { return tradeOverride; }
-    public void setTradeOverride(boolean on) { tradeOverride = on; }
+    public synchronized boolean isTradeOverride() { return tradeOverride; }
+    public synchronized void setTradeOverride(boolean on) { tradeOverride = on; }
 
-    public void setTypedBuyerCoins(long value) { typedCoins = Math.max(0, value); }
-    public void setTypedTradedSwords(long value) { typedSwords = Math.max(0, value); }
+    public synchronized void setTypedBuyerCoins(long value) { typedCoins = Math.max(0, value); }
+    public synchronized void setTypedTradedSwords(long value) { typedSwords = Math.max(0, value); }
 
     // The overlay uses typed values when the override is on, otherwise the trade window
-    public long getBuyerCoins() { return tradeOverride ? typedCoins : readCoins; }
-    public long getTradedSwords() { return tradeOverride ? typedSwords : readSwords; }
+    public synchronized long getBuyerCoins() { return tradeOverride ? typedCoins : readCoins; }
+    public synchronized long getTradedSwords() { return tradeOverride ? typedSwords : readSwords; }
 
     // True while a trade window is open
-    public boolean isTradeActive() { return tradeActive; }
+    public synchronized boolean isTradeActive() { return tradeActive; }
 
     // Called by the trade reader while a trade screen is open
-    public void setReadTrade(long coinsOffered, long swordsOffered)
+    public synchronized void setReadTrade(long coinsOffered, long swordsOffered)
     {
         readCoins = Math.max(0, coinsOffered);
         readSwords = Math.max(0, swordsOffered);
@@ -50,7 +50,7 @@ public class SwordSmithingState
     }
 
     // Called when the trade screen closes. Trade window values clear.
-    public void setTradeWindowClosed()
+    public synchronized void setTradeWindowClosed()
     {
         readCoins = 0;
         readSwords = 0;
@@ -58,7 +58,7 @@ public class SwordSmithingState
     }
 
     // Trade values clear on logout
-    public void clearTrade()
+    public synchronized void clearTrade()
     {
         typedCoins = 0;
         typedSwords = 0;
@@ -67,9 +67,7 @@ public class SwordSmithingState
         tradeActive = false;
     }
 
-    public boolean isOverride() { return override; }
-
-    public void setOverride(boolean on)
+    public synchronized void setOverride(boolean on)
     {
         override = on;
         if (!on)
@@ -80,10 +78,9 @@ public class SwordSmithingState
         }
     }
 
-    public long getTypedBars() { return typedBars; }
-    public void setTypedBars(long value) { typedBars = Math.max(0, value); }
+    public synchronized void setTypedBars(long value) { typedBars = Math.max(0, value); }
 
-    public void resetAll()
+    public synchronized void resetAll()
     {
         clearTrade();
         tradeOverride = false;
@@ -93,11 +90,11 @@ public class SwordSmithingState
         startHoldIfBars();
     }
 
-    public long getSwordStack() { return swordStack; }
-    public long getCoins() { return coins; }
+    public synchronized long getSwordStack() { return swordStack; }
+    public synchronized long getCoins() { return coins; }
 
     // Bars the splitter works from
-    public long getSplitBars()
+    public synchronized long getSplitBars()
     {
         if (override)
         {
@@ -106,7 +103,7 @@ public class SwordSmithingState
         return holding ? heldBars : 0;
     }
 
-    public void setInventory(long swords, long coinCount, long barCount)
+    public synchronized void setInventory(long swords, long coinCount, long barCount)
     {
         swordStack = Math.max(0, swords);
         coins = Math.max(0, coinCount);

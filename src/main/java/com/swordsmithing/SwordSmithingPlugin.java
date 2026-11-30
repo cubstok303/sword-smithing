@@ -28,8 +28,6 @@ import net.runelite.client.ui.overlay.OverlayManager;
 )
 public class SwordSmithingPlugin extends Plugin
 {
-	// No gameval exists for the noted rune 2h sword
-	private static final int NOTED_RUNE_2H_SWORD = 1320;
 	// No gameval exists for the noted runite bar
 	private static final int NOTED_RUNE_BAR = 2364;
 
@@ -155,7 +153,7 @@ public class SwordSmithingPlugin extends Plugin
 			int id = item.getId();
 			int quantity = item.getQuantity();
 
-			if (id == NOTED_RUNE_2H_SWORD)
+			if (id == TradeReader.NOTED_RUNE_2H_SWORD)
 			{
 				swords += quantity;
 			}
