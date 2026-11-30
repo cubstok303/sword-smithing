@@ -34,6 +34,11 @@ public class SwordSmithingPanel extends PluginPanel
     private final JTextField coinsField = new JTextField();
     private final JTextField tradedField = new JTextField();
 
+    private final JCheckBox showSwordStack = new JCheckBox();
+    private final JCheckBox showTrade = new JCheckBox();
+    private final JCheckBox showGrandExchange = new JCheckBox();
+    private final JCheckBox showSplitter = new JCheckBox();
+
     public SwordSmithingPanel(SwordSmithingState state, SwordSmithingConfig config, ConfigManager configManager)
     {
         this.state = state;
@@ -48,6 +53,10 @@ public class SwordSmithingPanel extends PluginPanel
         thresholdPctField.setText(String.valueOf(config.thresholdPercent()));
         accountsField.setText(String.valueOf(config.accounts()));
         mainSmithing.setSelected(config.mainSmithing());
+        showSwordStack.setSelected(config.showSwordStack());
+        showTrade.setSelected(config.showTrade());
+        showGrandExchange.setSelected(config.showGrandExchange());
+        showSplitter.setSelected(config.showSplitter());
 
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
@@ -68,6 +77,12 @@ public class SwordSmithingPanel extends PluginPanel
         content.add(section("Bar Splitter", form(
                 new JLabel("Smithing accounts"), accountsField,
                 new JLabel("Main smithing"), mainSmithing), false));
+
+        content.add(section("Overlay", form(
+                new JLabel("Sword Stack"), showSwordStack,
+                new JLabel("Trade"), showTrade,
+                new JLabel("Grand Exchange"), showGrandExchange,
+                new JLabel("Bar Splitter"), showSplitter), false));
 
         JButton reset = new JButton("Reset");
         reset.addActionListener(e ->
@@ -90,6 +105,12 @@ public class SwordSmithingPanel extends PluginPanel
         onChange(accountsField, () -> save("accounts", (int) parse(accountsField.getText())));
         thresholdType.addActionListener(e -> save("thresholdType", thresholdType.getSelectedItem()));
         mainSmithing.addActionListener(e -> save("mainSmithing", mainSmithing.isSelected()));
+
+        // Overlay section toggles
+        showSwordStack.addActionListener(e -> save("showSwordStack", showSwordStack.isSelected()));
+        showTrade.addActionListener(e -> save("showTrade", showTrade.isSelected()));
+        showGrandExchange.addActionListener(e -> save("showGrandExchange", showGrandExchange.isSelected()));
+        showSplitter.addActionListener(e -> save("showSplitter", showSplitter.isSelected()));
 
         add(content, BorderLayout.NORTH);
     }

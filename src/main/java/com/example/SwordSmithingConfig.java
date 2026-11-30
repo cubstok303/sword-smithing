@@ -63,4 +63,28 @@ public interface SwordSmithingConfig extends Config
     {
         return true;
     }
+
+    @ConfigItem(keyName = "showSwordStack", name = "Show Sword Stack", description = "", hidden = true)
+    default boolean showSwordStack()
+    {
+        return true;
+    }
+
+    @ConfigItem(keyName = "showTrade", name = "Show Trade", description = "", hidden = true)
+    default boolean showTrade()
+    {
+        return true;
+    }
+
+    @ConfigItem(keyName = "showGrandExchange", name = "Show Grand Exchange", description = "", hidden = true)
+    default boolean showGrandExchange()
+    {
+        return true;
+    }
+
+    @ConfigItem(keyName = "showSplitter", name = "Show Bar Splitter", description = "", hidden = true)
+    default boolean showSplitter()
+    {
+        return true;
+    }
 }

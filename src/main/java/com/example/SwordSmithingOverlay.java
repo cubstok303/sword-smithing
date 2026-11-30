@@ -37,11 +37,34 @@ public class SwordSmithingOverlay extends OverlayPanel
         panelComponent.getChildren().clear();
         panelComponent.setPreferredSize(new Dimension(220, 0));
 
-        renderSwordStack();
-        divider();
-        renderTrade();
-        divider();
-        renderGrandExchange();
+        // Dividers appear only between sections that are actually shown
+        boolean first = true;
+
+        if (config.showSwordStack())
+        {
+            renderSwordStack();
+            first = false;
+        }
+
+        if (config.showTrade())
+        {
+            if (!first) divider();
+            renderTrade();
+            first = false;
+        }
+
+        // Grand Exchange is hidden when there are no coins in inventory
+        if (config.showGrandExchange() && state.getCoins() > 0)
+        {
+            if (!first) divider();
+            renderGrandExchange();
+            first = false;
+        }
+
+        if (first)
+        {
+            return null;
+        }
 
         return super.render(graphics);
     }
@@ -122,7 +145,7 @@ public class SwordSmithingOverlay extends OverlayPanel
         boolean ready = cash > 0 && barPrice > 0;
 
         title("Grand Exchange");
-        addRow("Cash Stack", cash > 0 ? fmt(cash) : INPUT, Color.WHITE);
+        addRow("Cash Stack", fmt(cash), Color.WHITE);
         addRow("Bar Price", barPrice > 0 ? fmt(barPrice) : INPUT, Color.WHITE);
 
         if (!ready)
