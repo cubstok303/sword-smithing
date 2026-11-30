@@ -1,4 +1,4 @@
-package com.example;
+package com.swordsmithing;
 
 public final class SwordMath
 {

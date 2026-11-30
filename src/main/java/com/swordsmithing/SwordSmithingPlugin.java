@@ -1,8 +1,8 @@
-package com.example;
+package com.swordsmithing;
 
 import com.google.inject.Inject;
 import com.google.inject.Provides;
-import java.awt.image.BufferedImage;
+
 import javax.swing.SwingUtilities;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
@@ -25,7 +25,7 @@ import net.runelite.client.ui.overlay.OverlayManager;
 		name = "Sword Smithing",
 		description = "Trade, GE, and splitter helper for rune 2h swords"
 )
-public class ExamplePlugin extends Plugin
+public class SwordSmithingPlugin extends Plugin
 {
 	// Noted rune 2h sword. Unnoted is ItemID.RUNE_2H_SWORD (1319), so noted is 1320.
 	private static final int NOTED_RUNE_2H_SWORD = 1320;

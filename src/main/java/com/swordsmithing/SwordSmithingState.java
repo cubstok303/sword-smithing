@@ -1,4 +1,4 @@
-package com.example;
+package com.swordsmithing;
 
 import com.google.inject.Singleton;
 

@@ -1,4 +1,4 @@
-package com.example;
+package com.swordsmithing;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
