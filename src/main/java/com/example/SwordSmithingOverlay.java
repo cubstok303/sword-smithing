@@ -1,6 +1,5 @@
 package com.example;
 
-import com.google.inject.Inject;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -38,20 +37,38 @@ public class SwordSmithingOverlay extends OverlayPanel
         panelComponent.getChildren().clear();
         panelComponent.setPreferredSize(new Dimension(220, 0));
 
+        renderSwordStack();
+        divider();
         renderTrade();
+        divider();
+        renderGrandExchange();
 
         return super.render(graphics);
     }
 
+    private void renderSwordStack()
+    {
+        long price = config.swordPrice();
+        long amount = state.getSwordStack();
+
+        title("Sword Stack");
+        addRow("Price", price > 0 ? fmt(price) : INPUT, Color.WHITE);
+
+        // Amount and Cost appear only when noted swords are in inventory
+        if (amount > 0)
+        {
+            addRow("Amount", fmt(amount), Color.WHITE);
+            addRow("Cost", price > 0 ? fmt(price * amount) : INPUT, Color.WHITE);
+        }
+    }
+
     private void renderTrade()
     {
-        panelComponent.getChildren().add(
-                TitleComponent.builder().text("Trade").color(Color.WHITE).build());
-
         long price = config.swordPrice();
         long coins = state.getBuyerCoins();
         long traded = state.getTradedSwords();
 
+        title("Trade");
         addRow("Buyer's Coins", coins > 0 ? fmt(coins) : INPUT, Color.WHITE);
         addRow("Traded Swords", traded > 0 ? fmt(traded) : INPUT, Color.WHITE);
 
@@ -96,6 +113,66 @@ public class SwordSmithingOverlay extends OverlayPanel
         {
             addRow("Equivalent Price", INPUT, Color.WHITE);
         }
+    }
+
+    private void renderGrandExchange()
+    {
+        long cash = state.getCoins();
+        long barPrice = config.barPrice();
+        boolean ready = cash > 0 && barPrice > 0;
+
+        title("Grand Exchange");
+        addRow("Cash Stack", cash > 0 ? fmt(cash) : INPUT, Color.WHITE);
+        addRow("Bar Price", barPrice > 0 ? fmt(barPrice) : INPUT, Color.WHITE);
+
+        if (!ready)
+        {
+            addRow("Bars Affordable", INPUT, Color.WHITE);
+            addRow("Cost", INPUT, Color.WHITE);
+            addRow("Leftover Coins", INPUT, Color.WHITE);
+            return;
+        }
+
+        long bars = SwordMath.barsAffordable(cash, barPrice);
+        long cost = bars * barPrice;
+        addRow("Bars Affordable", fmt(bars), Color.WHITE);
+        addRow("Cost", fmt(cost), Color.WHITE);
+
+        // Price for 3 More: the bar price at which 3 more bars become affordable
+        long target = SwordMath.priceForThreeMore(cash, bars);
+        long gap = barPrice - target;
+        if (withinThreshold(gap, barPrice))
+        {
+            addRow("Price for 3 More", fmt(target) + " (-" + fmt(gap) + " gp)", Color.WHITE);
+        }
+
+        addRow("Leftover Coins", fmt(cash - cost), Color.WHITE);
+    }
+
+    private boolean withinThreshold(long gap, long barPrice)
+    {
+        if (gap <= 0)
+        {
+            return false;
+        }
+
+        if (config.thresholdType() == SwordSmithingConfig.ThresholdType.ABSOLUTE)
+        {
+            return config.thresholdAbsolute() > 0 && gap <= config.thresholdAbsolute();
+        }
+
+        return config.thresholdPercent() > 0 && gap * 100.0 / barPrice <= config.thresholdPercent();
+    }
+
+    private void title(String text)
+    {
+        panelComponent.getChildren().add(
+                TitleComponent.builder().text(text).color(Color.WHITE).build());
+    }
+
+    private void divider()
+    {
+        panelComponent.getChildren().add(LineComponent.builder().left(" ").build());
     }
 
     private void addRow(String left, String right, Color rightColor)

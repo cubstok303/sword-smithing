@@ -4,7 +4,13 @@ import com.google.inject.Inject;
 import com.google.inject.Provides;
 import java.awt.image.BufferedImage;
 import net.runelite.api.Client;
+import net.runelite.api.InventoryID;
+import net.runelite.api.Item;
+import net.runelite.api.ItemContainer;
+import net.runelite.api.ItemID;
+import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
@@ -17,6 +23,11 @@ import net.runelite.client.ui.overlay.OverlayManager;
 )
 public class ExamplePlugin extends Plugin
 {
+	// Noted rune 2h sword. Unnoted is ItemID.RUNE_2H_SWORD (1319), so noted is 1320.
+	private static final int NOTED_RUNE_2H_SWORD = 1320;
+	private static final int RUNE_BAR = 2363;
+	private static final int NOTED_RUNE_BAR = 2364;
+
 	@Inject
 	private Client client;
 
@@ -32,7 +43,6 @@ public class ExamplePlugin extends Plugin
 	@Inject
 	private OverlayManager overlayManager;
 
-	// One shared state object, created here and handed to both the panel and the overlay
 	private final SwordSmithingState state = new SwordSmithingState();
 	private SwordSmithingOverlay overlay;
 	private NavigationButton navButton;
@@ -57,6 +67,46 @@ public class ExamplePlugin extends Plugin
 	{
 		clientToolbar.removeNavigation(navButton);
 		overlayManager.remove(overlay);
+	}
+
+	@Subscribe
+	public void onItemContainerChanged(ItemContainerChanged event)
+	{
+		if (event.getContainerId() != InventoryID.INVENTORY.getId())
+		{
+			return;
+		}
+
+		ItemContainer inventory = event.getItemContainer();
+		if (inventory == null)
+		{
+			return;
+		}
+
+		long swords = 0;
+		long coins = 0;
+		long bars = 0;
+
+		for (Item item : inventory.getItems())
+		{
+			int id = item.getId();
+			int quantity = item.getQuantity();
+
+			if (id == NOTED_RUNE_2H_SWORD)
+			{
+				swords += quantity;
+			}
+			else if (id == ItemID.COINS_995)
+			{
+				coins += quantity;
+			}
+			else if (id == RUNE_BAR || id == NOTED_RUNE_BAR)
+			{
+				bars += quantity;
+			}
+		}
+
+		state.setInventory(swords, coins, bars);
 	}
 
 	@Provides
