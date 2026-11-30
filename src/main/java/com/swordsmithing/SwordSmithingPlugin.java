@@ -2,10 +2,18 @@ package com.swordsmithing;
 
 import com.google.inject.Inject;
 import com.google.inject.Provides;
-import net.runelite.api.*;
+import javax.swing.SwingUtilities;
+import net.runelite.api.Client;
+import net.runelite.api.GameState;
+import net.runelite.api.InventoryID;
+import net.runelite.api.Item;
+import net.runelite.api.ItemContainer;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.events.WidgetClosed;
+import net.runelite.api.events.WidgetLoaded;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
@@ -14,17 +22,15 @@ import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.OverlayManager;
 
-import javax.swing.*;
-
 @PluginDescriptor(
 		name = "Sword Smithing",
 		description = "Trade, GE, and splitter helper for rune 2h swords"
 )
 public class SwordSmithingPlugin extends Plugin
 {
-	// Noted rune 2h sword. Unnoted is ItemID.RUNE_2H_SWORD (1319), so noted is 1320.
+	// No gameval exists for the noted rune 2h sword
 	private static final int NOTED_RUNE_2H_SWORD = 1320;
-	private static final int RUNE_BAR = 2363;
+	// No gameval exists for the noted runite bar
 	private static final int NOTED_RUNE_BAR = 2364;
 
 	@Inject
@@ -47,6 +53,10 @@ public class SwordSmithingPlugin extends Plugin
 	private SwordSmithingPanel panel;
 	private TradeReader tradeReader;
 	private NavigationButton navButton;
+
+	// Set by widget load and close events
+	private boolean offerOpen;
+	private boolean confirmOpen;
 
 	@Override
 	protected void startUp()
@@ -71,6 +81,55 @@ public class SwordSmithingPlugin extends Plugin
 	{
 		clientToolbar.removeNavigation(navButton);
 		overlayManager.remove(overlay);
+		offerOpen = false;
+		confirmOpen = false;
+	}
+
+	@Subscribe
+	public void onWidgetLoaded(WidgetLoaded event)
+	{
+		if (event.getGroupId() == TradeReader.TRADE_MAIN)
+		{
+			offerOpen = true;
+		}
+		else if (event.getGroupId() == TradeReader.TRADE_CONFIRM)
+		{
+			confirmOpen = true;
+		}
+	}
+
+	// Only sets flags here. Values are cleared on the game tick, after
+	// the confirmation screen's load event has had a chance to run.
+	@Subscribe
+	public void onWidgetClosed(WidgetClosed event)
+	{
+		if (event.getGroupId() == TradeReader.TRADE_MAIN)
+		{
+			offerOpen = false;
+		}
+		else if (event.getGroupId() == TradeReader.TRADE_CONFIRM)
+		{
+			confirmOpen = false;
+		}
+	}
+
+	@Subscribe
+	public void onGameTick(GameTick event)
+	{
+		if (offerOpen)
+		{
+			// Offer quantities change without a widget event, so the offer screen is read each tick
+			TradeReader.TradeOffers offers = tradeReader.read();
+			if (offers != null)
+			{
+				state.setReadTrade(offers.coins, offers.swords);
+			}
+		}
+		else if (!confirmOpen)
+		{
+			// Neither trade screen is open: clear the trade values
+			state.setTradeWindowClosed();
+		}
 	}
 
 	@Subscribe
@@ -100,11 +159,12 @@ public class SwordSmithingPlugin extends Plugin
 			{
 				swords += quantity;
 			}
-			else if (id == ItemID.COINS_995)
+			else if (id == ItemID.COINS)
+
 			{
 				coins += quantity;
 			}
-			else if (id == RUNE_BAR || id == NOTED_RUNE_BAR)
+			else if (id == ItemID.RUNITE_BAR || id == NOTED_RUNE_BAR)
 			{
 				bars += quantity;
 			}
@@ -113,29 +173,14 @@ public class SwordSmithingPlugin extends Plugin
 		state.setInventory(swords, coins, bars);
 	}
 
-	// Copies the trade offers into state while the offer screen is open.
-	// On the confirmation screen the last offer values are kept.
-	@Subscribe
-	public void onGameTick(GameTick event)
-	{
-		TradeReader.TradeOffers offers = tradeReader.read();
-		if (offers != null)
-		{
-			state.setReadTrade(offers.coins, offers.swords);
-		}
-		else if (!tradeReader.isConfirmOpen())
-		{
-			// Neither the offer screen nor the confirmation screen is open
-			state.setTradeWindowClosed();
-		}
-	}
-
 	// Trade values clear on logout. Splitter hold and overrides are kept.
 	@Subscribe
 	public void onGameStateChanged(GameStateChanged event)
 	{
 		if (event.getGameState() == GameState.LOGIN_SCREEN)
 		{
+			offerOpen = false;
+			confirmOpen = false;
 			state.clearTrade();
 			SwingUtilities.invokeLater(panel::clearTradeFields);
 		}

@@ -1,14 +1,18 @@
 package com.swordsmithing;
 
 import net.runelite.api.Client;
-import net.runelite.api.ItemID;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.api.widgets.Widget;
 
 // Reads the offers on the trade screen. Read-only.
 public class TradeReader
 {
-    private static final int TRADE_GROUP = 335;
-    private static final int CONFIRM_GROUP = 334;
+    // Trade screen widget groups. Confirmed from the debug logs.
+    static final int TRADE_MAIN = InterfaceID.TRADEMAIN;
+    static final int TRADE_CONFIRM = InterfaceID.TRADECONFIRM;
+
+    //no gameval exists for the noted rune 2h sword
     private static final int NOTED_RUNE_2H_SWORD = 1320;
 
     private enum Side { NONE, OURS, THEIRS }
@@ -29,12 +33,12 @@ public class TradeReader
         this.client = client;
     }
 
-    // Returns null when the trade screen is not open
+    // Returns null when the offer screen is not open
     public TradeOffers read()
     {
         for (int child = 0; child < 100; child++)
         {
-            Widget root = client.getWidget(TRADE_GROUP, child);
+            Widget root = client.getWidget(TRADE_MAIN, child);
             if (root == null || root.isHidden())
             {
                 continue;
@@ -79,7 +83,7 @@ public class TradeReader
             {
                 offers.swords += qty;
             }
-            else if (offers.side == Side.THEIRS && itemId == ItemID.COINS_995)
+            else if (offers.side == Side.THEIRS && itemId == ItemID.COINS)
             {
                 offers.coins += qty;
             }
@@ -102,20 +106,6 @@ public class TradeReader
                 scan(w, offers, depth + 1);
             }
         }
-    }
-
-    // True while the confirmation screen is open after both sides accept
-    public boolean isConfirmOpen()
-    {
-        for (int child = 0; child < 60; child++)
-        {
-            Widget w = client.getWidget(CONFIRM_GROUP, child);
-            if (w != null && !w.isHidden())
-            {
-                return true;
-            }
-        }
-        return false;
     }
 
     // Removes the color and line-break tags the game puts in trade text
