@@ -8,6 +8,7 @@ import net.runelite.api.InventoryID;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.ItemID;
+import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -45,6 +46,7 @@ public class ExamplePlugin extends Plugin
 
 	private final SwordSmithingState state = new SwordSmithingState();
 	private SwordSmithingOverlay overlay;
+	private TradeReader tradeReader;
 	private NavigationButton navButton;
 
 	@Override
@@ -58,6 +60,7 @@ public class ExamplePlugin extends Plugin
 				.build();
 		clientToolbar.addNavigation(navButton);
 
+		tradeReader = new TradeReader(client);
 		overlay = new SwordSmithingOverlay(client, config, state);
 		overlayManager.add(overlay);
 	}
@@ -107,6 +110,18 @@ public class ExamplePlugin extends Plugin
 		}
 
 		state.setInventory(swords, coins, bars);
+	}
+
+	// Copies the trade offers into state while the trade screen is open
+	@Subscribe
+	public void onGameTick(GameTick event)
+	{
+		TradeReader.TradeOffers offers = tradeReader.read();
+		if (offers != null)
+		{
+			state.setBuyerCoins(offers.coins);
+			state.setTradedSwords(offers.swords);
+		}
 	}
 
 	@Provides
