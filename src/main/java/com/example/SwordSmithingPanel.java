@@ -10,7 +10,6 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import net.runelite.client.config.ConfigManager;
@@ -70,9 +69,9 @@ public class SwordSmithingPanel extends PluginPanel
         content.add(section("Sword Stack", form(
                 new JLabel("Price"), swordPriceField), false));
 
-        content.add(titled("Trade", form(
+        content.add(section("Trade", form(
                 new JLabel("Buyer's Coins"), coinsField,
-                new JLabel("Traded Swords"), tradedField)));
+                new JLabel("Traded Swords"), tradedField), false));
 
         content.add(section("Grand Exchange", form(
                 new JLabel("Bar Price"), barPriceField,
@@ -126,31 +125,10 @@ public class SwordSmithingPanel extends PluginPanel
         onChange(barPriceField, () -> save("barPrice", (int) parse(barPriceField.getText())));
         onChange(thresholdAbsField, () -> save("thresholdAbsolute", (int) parse(thresholdAbsField.getText())));
         onChange(thresholdPctField, () -> save("thresholdPercent", parseDouble(thresholdPctField.getText())));
-
-        // Accounts: 1 to 5 with main smithing, 1 to 4 without
-        onChange(accountsField, () ->
-        {
-            long n = parse(accountsField.getText());
-            long max = mainSmithing.isSelected() ? 5 : 4;
-            if (n > max)
-            {
-                SwingUtilities.invokeLater(() -> accountsField.setText(String.valueOf(max)));
-                return;
-            }
-            save("accounts", (int) n);
-        });
+        onChange(accountsField, () -> save("accounts", (int) parse(accountsField.getText())));
 
         thresholdType.addActionListener(e -> save("thresholdType", thresholdType.getSelectedItem()));
-
-        mainSmithing.addActionListener(e ->
-        {
-            boolean on = mainSmithing.isSelected();
-            save("mainSmithing", on);
-            if (!on && parse(accountsField.getText()) > 4)
-            {
-                SwordUtilsCapAccounts();
-            }
-        });
+        mainSmithing.addActionListener(e -> save("mainSmithing", mainSmithing.isSelected()));
 
         // Overlay section toggles
         showSwordStack.addActionListener(e -> save("showSwordStack", showSwordStack.isSelected()));
@@ -159,11 +137,6 @@ public class SwordSmithingPanel extends PluginPanel
         showSplitter.addActionListener(e -> save("showSplitter", showSplitter.isSelected()));
 
         add(content, BorderLayout.NORTH);
-    }
-
-    private void SwordUtilsCapAccounts()
-    {
-        SwingUtilities.invokeLater(() -> accountsField.setText("4"));
     }
 
     private void save(String key, Object value)
@@ -179,14 +152,6 @@ public class SwordSmithingPanel extends PluginPanel
             panel.add(item);
         }
         return panel;
-    }
-
-    private static JPanel titled(String title, JPanel body)
-    {
-        JPanel wrapper = new JPanel(new BorderLayout());
-        wrapper.add(new JLabel(title), BorderLayout.NORTH);
-        wrapper.add(body, BorderLayout.CENTER);
-        return wrapper;
     }
 
     private static JPanel section(String title, JPanel body, boolean startOpen)

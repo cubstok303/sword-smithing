@@ -5,6 +5,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.components.LineComponent;
@@ -24,6 +25,8 @@ public class SwordSmithingOverlay extends OverlayPanel
         this.config = config;
         this.state = state;
         setPosition(OverlayPosition.BOTTOM_RIGHT);
+        // Draw above interface windows such as the Grand Exchange
+        setLayer(OverlayLayer.ALWAYS_ON_TOP);
     }
 
     @Override
@@ -114,26 +117,26 @@ public class SwordSmithingOverlay extends OverlayPanel
             addRow("Max Buy", INPUT, Color.WHITE);
         }
 
-        // Overpay depends on coins, sword price, and traded swords
+        // Check row: label is always "Check", value shows Over, Under, or Even
         if (coins > 0 && price > 0 && traded > 0)
         {
             long over = SwordMath.overpay(coins, price, traded);
             if (over > 0)
             {
-                addRow("Over", fmt(over), Color.GREEN);
+                addRow("Check", "Over (" + fmt(over) + ")", Color.GREEN);
             }
             else if (over < 0)
             {
-                addRow("Short", fmt(-over), Color.RED);
+                addRow("Check", "Under (" + fmt(-over) + ")", Color.RED);
             }
             else
             {
-                addRow("Even", "0", Color.YELLOW);
+                addRow("Check", "Even", Color.YELLOW);
             }
         }
         else
         {
-            addRow("Overpay", INPUT, Color.WHITE);
+            addRow("Check", INPUT, Color.WHITE);
         }
 
         // Equivalent Price depends on coins and traded swords only

@@ -52,7 +52,7 @@ public interface SwordSmithingConfig extends Config
     }
 
     @ConfigItem(keyName = "accounts", name = "Smithing accounts", description = "", hidden = true)
-    @Range(min = 1, max = 5)
+    @Range(min = 1)
     default int accounts()
     {
         return 3;
