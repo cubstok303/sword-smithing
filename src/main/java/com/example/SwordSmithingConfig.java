@@ -17,10 +17,7 @@ public interface SwordSmithingConfig extends Config
 
     @ConfigSection(name = "Sword Stack", description = "Sword price", position = 0, closedByDefault = true)
     String swordSection = "swordSection";
-
-    @ConfigSection(name = "Trade", description = "Trade inputs", position = 1, closedByDefault = true)
-    String tradeSection = "tradeSection";
-
+    
     @ConfigSection(name = "Grand Exchange", description = "Bar price and threshold", position = 2, closedByDefault = true)
     String geSection = "geSection";
 
