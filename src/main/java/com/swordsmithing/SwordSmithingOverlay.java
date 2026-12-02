@@ -204,18 +204,20 @@ public class SwordSmithingOverlay extends OverlayPanel
 
         if (main)
         {
-            if (s.tradeToAlts > 0)
+            // Alts each get an equal share. Main keeps the rest.
+            int alts = accounts - 1;
+            if (alts > 0 && s.perAccount > 0)
             {
-                addRow("Trade to alts", fmt(s.tradeToAlts), Color.WHITE);
+                addRow(accountsLabel(alts), fmt(s.perAccount), Color.WHITE);
             }
             if (s.leftOnMain > 0)
             {
-                addRow("Left on main", fmt(s.leftOnMain), Color.WHITE);
+                addRow("Bars for main", fmt(s.leftOnMain), Color.WHITE);
             }
             return;
         }
 
-        // Main not smithing: one alt takes any remainder groups
+        // Main not smithing: all bars go to alts, and any remainder goes to one alt
         if (s.extraOneAlt > 0)
         {
             addRow(accountsLabel(accounts - 1), fmt(s.perAccount), Color.WHITE);
@@ -228,7 +230,7 @@ public class SwordSmithingOverlay extends OverlayPanel
 
         if (s.leftOnMain > 0)
         {
-            addRow("Left on main", fmt(s.leftOnMain), Color.WHITE);
+            addRow("Bars for main", fmt(s.leftOnMain), Color.WHITE);
         }
     }
 
