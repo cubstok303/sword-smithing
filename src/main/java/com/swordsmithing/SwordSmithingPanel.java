@@ -109,7 +109,10 @@ public class SwordSmithingPanel extends PluginPanel
             barsField.setText("");
             barsField.setEnabled(false);
         });
-        content.add(reset);
+        // Wrap Reset in a full-width row so it stretches like the section headers
+        JPanel resetRow = new JPanel(new BorderLayout());
+        resetRow.add(reset, BorderLayout.CENTER);
+        content.add(resetRow);
 
         // Trade override: typed values are used only while this is ticked
         tradeOverrideBox.addActionListener(e ->
