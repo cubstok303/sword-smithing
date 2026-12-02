@@ -2,6 +2,8 @@ package com.swordsmithing;
 
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.Player;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.OverlayPosition;
@@ -33,7 +35,11 @@ public class SwordSmithingOverlay extends OverlayPanel
     @Override
     public Dimension render(Graphics2D graphics)
     {
-        if (client.getGameState() != GameState.LOGGED_IN)
+// Hide on the "Click here to play" screen, which uses its own interface
+        Player player = client.getLocalPlayer();
+        if (client.getGameState() != GameState.LOGGED_IN
+                || player == null
+                || client.getWidget(InterfaceID.WELCOME_SCREEN, 0) != null)
         {
             return null;
         }
@@ -220,10 +226,13 @@ public class SwordSmithingOverlay extends OverlayPanel
         // Main not smithing: all bars go to alts, and any remainder goes to one alt
         if (s.extraOneAlt > 0)
         {
-            addRow(accountsLabel(accounts - 1), fmt(s.perAccount), Color.WHITE);
+            if (s.perAccount > 0)
+            {
+                addRow(accountsLabel(accounts - 1), fmt(s.perAccount), Color.WHITE);
+            }
             addRow(accountsLabel(1), fmt(s.perAccount + s.extraOneAlt), Color.WHITE);
         }
-        else
+        else if (s.perAccount > 0)
         {
             addRow(accountsLabel(accounts), fmt(s.perAccount), Color.WHITE);
         }
