@@ -42,15 +42,6 @@ Settings are in the sidebar panel.
 - Trade values clear when the trade closes and on logout. Saved settings persist.
 - The trade reader depends on the trade window layout, so a game update may require a plugin update.
 
-## Building
-
-```
-./gradlew build
-./gradlew run
-```
-
-Calculation tests: `./gradlew test`
-
 ## License
 
 BSD 2-Clause. See [LICENSE](LICENSE).
