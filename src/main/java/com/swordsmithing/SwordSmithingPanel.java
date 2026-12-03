@@ -43,6 +43,7 @@ public class SwordSmithingPanel extends PluginPanel
     private final JCheckBox showTrade = new JCheckBox();
     private final JCheckBox showGrandExchange = new JCheckBox();
     private final JCheckBox showSplitter = new JCheckBox();
+    private final JCheckBox swordStackOnlyWithSwords = new JCheckBox();
 
     public SwordSmithingPanel(SwordSmithingState state, SwordSmithingConfig config, ConfigManager configManager)
     {
@@ -63,6 +64,7 @@ public class SwordSmithingPanel extends PluginPanel
         showTrade.setSelected(config.showTrade());
         showGrandExchange.setSelected(config.showGrandExchange());
         showSplitter.setSelected(config.showSplitter());
+        swordStackOnlyWithSwords.setSelected(config.showSwordStackOnlyWithSwords());
 
         // Overrides start off each session, so their boxes start greyed and blank
         coinsField.setEnabled(false);
@@ -73,7 +75,9 @@ public class SwordSmithingPanel extends PluginPanel
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 
         content.add(section("Sword Stack", form(
-                new JLabel("Price"), swordPriceField), false));
+                new JLabel("Price"), swordPriceField,
+                new JLabel("Hide if empty"), swordStackOnlyWithSwords), false));
+
 
         content.add(section("Trade", form(
                 new JLabel("Override"), tradeOverrideBox,
@@ -171,7 +175,8 @@ public class SwordSmithingPanel extends PluginPanel
         showTrade.addActionListener(e -> save("showTrade", showTrade.isSelected()));
         showGrandExchange.addActionListener(e -> save("showGrandExchange", showGrandExchange.isSelected()));
         showSplitter.addActionListener(e -> save("showSplitter", showSplitter.isSelected()));
-
+        swordStackOnlyWithSwords.addActionListener(e ->
+                save("showSwordStackOnlyWithSwords", swordStackOnlyWithSwords.isSelected()));
         add(content, BorderLayout.NORTH);
     }
 

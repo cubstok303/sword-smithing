@@ -93,4 +93,10 @@ public interface SwordSmithingConfig extends Config
     {
         return true;
     }
+
+    @ConfigItem(keyName = "showSwordStackOnlyWithSwords", name = "Show Sword Stack only with swords", description = "", hidden = true)
+    default boolean showSwordStackOnlyWithSwords()
+    {
+        return true;
+    }
 }

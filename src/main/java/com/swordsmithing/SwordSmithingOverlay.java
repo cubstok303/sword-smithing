@@ -47,7 +47,10 @@ public class SwordSmithingOverlay extends OverlayPanel
         // Dividers appear only between sections that are actually shown
         boolean first = true;
 
-        if (config.showSwordStack())
+        // Sword Stack is hidden when "Hide if empty" is ticked and no noted swords are held
+        boolean swordStackVisible = config.showSwordStack()
+                && (!config.showSwordStackOnlyWithSwords() || state.getSwordStack() > 0);
+        if (swordStackVisible)
         {
             renderSwordStack();
             first = false;
