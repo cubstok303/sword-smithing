@@ -15,7 +15,7 @@ public class SwordSmithingState
     private long readSwords;
     private boolean tradeActive;
 
-    //welcome ("click here to play") screen is open
+    // Welcome ("Click here to play") screen is open
     private boolean welcomeOpen;
 
     // Splitter override (typed)
@@ -25,6 +25,13 @@ public class SwordSmithingState
     // Inventory counts (read from the game)
     private long swordStack;
     private long coins;
+
+    // Bars: noted and unnoted are counted separately, then combined by the include setting
+    private long notedBars;
+    private long unnotedBars;
+    private boolean includeUnnoted = true;
+
+    // Effective bar count the splitter works from
     private long bars;
 
     // Splitter hold: fixed until bars reach 0 or rise
@@ -43,8 +50,6 @@ public class SwordSmithingState
 
     // True while a trade window is open
     public synchronized boolean isTradeActive() { return tradeActive; }
-    public boolean isWelcomeOpen() { return welcomeOpen; }
-    public void setWelcomeOpen(boolean open) { welcomeOpen = open; }
 
     // Called by the trade reader while a trade screen is open
     public synchronized void setReadTrade(long coinsOffered, long swordsOffered)
@@ -71,6 +76,9 @@ public class SwordSmithingState
         readSwords = 0;
         tradeActive = false;
     }
+
+    public synchronized boolean isWelcomeOpen() { return welcomeOpen; }
+    public synchronized void setWelcomeOpen(boolean open) { welcomeOpen = open; }
 
     public synchronized void setOverride(boolean on)
     {
@@ -108,13 +116,27 @@ public class SwordSmithingState
         return holding ? heldBars : 0;
     }
 
-    public synchronized void setInventory(long swords, long coinCount, long barCount)
+    public synchronized void setInventory(long swords, long coinCount, long unnoted, long noted)
     {
         swordStack = Math.max(0, swords);
         coins = Math.max(0, coinCount);
+        unnotedBars = Math.max(0, unnoted);
+        notedBars = Math.max(0, noted);
+        applyBarCount();
+    }
 
+    // Called from the side panel checkbox and at startup
+    public synchronized void setIncludeUnnoted(boolean on)
+    {
+        includeUnnoted = on;
+        applyBarCount();
+    }
+
+    // Combines the bar counts and applies the hold rules
+    private void applyBarCount()
+    {
         long previous = bars;
-        bars = Math.max(0, barCount);
+        bars = includeUnnoted ? notedBars + unnotedBars : notedBars;
 
         // Bars reached 0 or rose (new batch): release the hold
         if (bars == 0 || bars > previous)

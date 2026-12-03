@@ -6,9 +6,9 @@ import javax.swing.SwingUtilities;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.InventoryID;
-import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
@@ -29,6 +29,8 @@ import net.runelite.client.ui.overlay.OverlayManager;
 )
 public class SwordSmithingPlugin extends Plugin
 {
+	// No gameval exists for the noted rune 2h sword
+	private static final int NOTED_RUNE_2H_SWORD = 1320;
 	// No gameval exists for the noted runite bar
 	private static final int NOTED_RUNE_BAR = 2364;
 
@@ -60,6 +62,9 @@ public class SwordSmithingPlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
+		// Apply the saved unnoted-bar setting before any inventory reads
+		state.setIncludeUnnoted(config.includeUnnoted());
+
 		panel = new SwordSmithingPanel(state, config, configManager);
 
 		navButton = NavigationButton.builder()
@@ -155,14 +160,15 @@ public class SwordSmithingPlugin extends Plugin
 
 		long swords = 0;
 		long coins = 0;
-		long bars = 0;
+		long unnoted = 0;
+		long noted = 0;
 
 		for (Item item : inventory.getItems())
 		{
 			int id = item.getId();
 			int quantity = item.getQuantity();
 
-			if (id == TradeReader.NOTED_RUNE_2H_SWORD)
+			if (id == NOTED_RUNE_2H_SWORD)
 			{
 				swords += quantity;
 			}
@@ -170,13 +176,17 @@ public class SwordSmithingPlugin extends Plugin
 			{
 				coins += quantity;
 			}
-			else if (id == ItemID.RUNITE_BAR || id == NOTED_RUNE_BAR)
+			else if (id == ItemID.RUNITE_BAR)
 			{
-				bars += quantity;
+				unnoted += quantity;
+			}
+			else if (id == NOTED_RUNE_BAR)
+			{
+				noted += quantity;
 			}
 		}
 
-		state.setInventory(swords, coins, bars);
+		state.setInventory(swords, coins, unnoted, noted);
 	}
 
 	// Trade values clear on logout. Splitter hold and overrides are kept.
@@ -186,8 +196,8 @@ public class SwordSmithingPlugin extends Plugin
 		if (event.getGameState() == GameState.LOGIN_SCREEN)
 		{
 			offerOpen = false;
-			state.setWelcomeOpen(false);
 			confirmOpen = false;
+			state.setWelcomeOpen(false);
 			state.clearTrade();
 			SwingUtilities.invokeLater(panel::clearTradeFields);
 		}

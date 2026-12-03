@@ -32,6 +32,7 @@ public class SwordSmithingPanel extends PluginPanel
     private final JTextField thresholdPctField = new JTextField();
     private final JTextField accountsField = new JTextField();
     private final JCheckBox mainSmithing = new JCheckBox();
+    private final JCheckBox includeUnnoted = new JCheckBox();
     private final JCheckBox tradeOverrideBox = new JCheckBox();
     private final JTextField coinsField = new JTextField();
     private final JTextField tradedField = new JTextField();
@@ -57,6 +58,7 @@ public class SwordSmithingPanel extends PluginPanel
         thresholdPctField.setText(String.valueOf(config.thresholdPercent()));
         accountsField.setText(String.valueOf(config.accounts()));
         mainSmithing.setSelected(config.mainSmithing());
+        includeUnnoted.setSelected(config.includeUnnoted());
         showSwordStack.setSelected(config.showSwordStack());
         showTrade.setSelected(config.showTrade());
         showGrandExchange.setSelected(config.showGrandExchange());
@@ -87,7 +89,7 @@ public class SwordSmithingPanel extends PluginPanel
         content.add(section("Bar Splitter", form(
                 new JLabel("Smithing accounts"), accountsField,
                 new JLabel("Main smithing"), mainSmithing,
-                new JLabel("Override"), overrideBox,
+                new JLabel("<html>Include unnoted<br>bars?</html>"), includeUnnoted,                new JLabel("Override"), overrideBox,
                 new JLabel("Bars"), barsField), false));
 
         content.add(section("Overlay", form(
@@ -155,6 +157,14 @@ public class SwordSmithingPanel extends PluginPanel
 
         thresholdType.addActionListener(e -> save("thresholdType", thresholdType.getSelectedItem()));
         mainSmithing.addActionListener(e -> save("mainSmithing", mainSmithing.isSelected()));
+
+        includeUnnoted.addActionListener(e ->
+        {
+            boolean on = includeUnnoted.isSelected();
+            save("includeUnnoted", on);
+            state.setIncludeUnnoted(on);
+        });
+
 
         // Overlay section toggles
         showSwordStack.addActionListener(e -> save("showSwordStack", showSwordStack.isSelected()));

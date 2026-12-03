@@ -64,6 +64,12 @@ public interface SwordSmithingConfig extends Config
         return true;
     }
 
+    @ConfigItem(keyName = "includeUnnoted", name = "Include unnoted bars", description = "", hidden = true)
+    default boolean includeUnnoted()
+    {
+        return true;
+    }
+
     @ConfigItem(keyName = "showSwordStack", name = "Show Sword Stack", description = "", hidden = true)
     default boolean showSwordStack()
     {
