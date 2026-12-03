@@ -99,4 +99,10 @@ public interface SwordSmithingConfig extends Config
     {
         return true;
     }
+
+    @ConfigItem(keyName = "showTradeOnlyWithSwords", name = "Show Trade only with swords", description = "", hidden = true)
+    default boolean showTradeOnlyWithSwords()
+    {
+        return true;
+    }
 }

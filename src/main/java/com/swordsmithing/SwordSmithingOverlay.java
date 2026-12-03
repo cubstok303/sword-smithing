@@ -56,7 +56,14 @@ public class SwordSmithingOverlay extends OverlayPanel
             first = false;
         }
 
-        if (config.showTrade())
+        // Trade is hidden when "Hide if empty" is ticked and there are no noted swords,
+        // unless a trade is open or the trade override is on
+        boolean tradeVisible = config.showTrade()
+                && (!config.showTradeOnlyWithSwords()
+                || state.getSwordStack() > 0
+                || state.isTradeActive()
+                || state.isTradeOverride());
+        if (tradeVisible)
         {
             if (!first) divider();
             renderTrade();

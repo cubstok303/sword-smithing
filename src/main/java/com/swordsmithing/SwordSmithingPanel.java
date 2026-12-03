@@ -44,6 +44,7 @@ public class SwordSmithingPanel extends PluginPanel
     private final JCheckBox showGrandExchange = new JCheckBox();
     private final JCheckBox showSplitter = new JCheckBox();
     private final JCheckBox swordStackOnlyWithSwords = new JCheckBox();
+    private final JCheckBox tradeOnlyWithSwords = new JCheckBox();
 
     public SwordSmithingPanel(SwordSmithingState state, SwordSmithingConfig config, ConfigManager configManager)
     {
@@ -65,6 +66,7 @@ public class SwordSmithingPanel extends PluginPanel
         showGrandExchange.setSelected(config.showGrandExchange());
         showSplitter.setSelected(config.showSplitter());
         swordStackOnlyWithSwords.setSelected(config.showSwordStackOnlyWithSwords());
+        tradeOnlyWithSwords.setSelected(config.showTradeOnlyWithSwords());
 
         // Overrides start off each session, so their boxes start greyed and blank
         coinsField.setEnabled(false);
@@ -78,11 +80,11 @@ public class SwordSmithingPanel extends PluginPanel
                 new JLabel("Price"), swordPriceField,
                 new JLabel("Hide if empty"), swordStackOnlyWithSwords), false));
 
-
         content.add(section("Trade", form(
                 new JLabel("Override"), tradeOverrideBox,
                 new JLabel("Buyer's Coins"), coinsField,
-                new JLabel("Traded Swords"), tradedField), false));
+                new JLabel("Traded Swords"), tradedField,
+                new JLabel("Hide if empty"), tradeOnlyWithSwords), false));
 
         content.add(section("Grand Exchange", form(
                 new JLabel("Bar Price"), barPriceField,
@@ -177,6 +179,8 @@ public class SwordSmithingPanel extends PluginPanel
         showSplitter.addActionListener(e -> save("showSplitter", showSplitter.isSelected()));
         swordStackOnlyWithSwords.addActionListener(e ->
                 save("showSwordStackOnlyWithSwords", swordStackOnlyWithSwords.isSelected()));
+        tradeOnlyWithSwords.addActionListener(e ->
+                save("showTradeOnlyWithSwords", tradeOnlyWithSwords.isSelected()));
         add(content, BorderLayout.NORTH);
     }
 
