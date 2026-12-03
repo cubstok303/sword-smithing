@@ -15,6 +15,9 @@ public class SwordSmithingState
     private long readSwords;
     private boolean tradeActive;
 
+    //welcome ("click here to play") screen is open
+    private boolean welcomeOpen;
+
     // Splitter override (typed)
     private boolean override;
     private long typedBars;
@@ -40,6 +43,8 @@ public class SwordSmithingState
 
     // True while a trade window is open
     public synchronized boolean isTradeActive() { return tradeActive; }
+    public boolean isWelcomeOpen() { return welcomeOpen; }
+    public void setWelcomeOpen(boolean open) { welcomeOpen = open; }
 
     // Called by the trade reader while a trade screen is open
     public synchronized void setReadTrade(long coinsOffered, long swordsOffered)

@@ -6,6 +6,7 @@ import javax.swing.SwingUtilities;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.InventoryID;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.gameval.ItemID;
@@ -94,6 +95,10 @@ public class SwordSmithingPlugin extends Plugin
 		{
 			confirmOpen = true;
 		}
+		else if (event.getGroupId() == InterfaceID.WELCOME_SCREEN)
+		{
+			state.setWelcomeOpen(true);
+		}
 	}
 
 	// Only sets flags here. Values are cleared on the game tick, after
@@ -108,6 +113,10 @@ public class SwordSmithingPlugin extends Plugin
 		else if (event.getGroupId() == TradeReader.TRADE_CONFIRM)
 		{
 			confirmOpen = false;
+		}
+		else if (event.getGroupId() == InterfaceID.WELCOME_SCREEN)
+		{
+			state.setWelcomeOpen(false);
 		}
 	}
 
@@ -177,6 +186,7 @@ public class SwordSmithingPlugin extends Plugin
 		if (event.getGameState() == GameState.LOGIN_SCREEN)
 		{
 			offerOpen = false;
+			state.setWelcomeOpen(false);
 			confirmOpen = false;
 			state.clearTrade();
 			SwingUtilities.invokeLater(panel::clearTradeFields);

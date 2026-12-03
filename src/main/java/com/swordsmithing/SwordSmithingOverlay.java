@@ -3,7 +3,6 @@ package com.swordsmithing;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Player;
-import net.runelite.api.gameval.InterfaceID;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.OverlayPosition;
@@ -37,9 +36,7 @@ public class SwordSmithingOverlay extends OverlayPanel
     {
 // Hide on the "Click here to play" screen, which uses its own interface
         Player player = client.getLocalPlayer();
-        if (client.getGameState() != GameState.LOGGED_IN
-                || player == null
-                || client.getWidget(InterfaceID.WELCOME_SCREEN, 0) != null)
+        if (client.getGameState() != GameState.LOGGED_IN || player == null || state.isWelcomeOpen())
         {
             return null;
         }
